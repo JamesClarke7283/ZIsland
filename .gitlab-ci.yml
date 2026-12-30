@@ -21,6 +21,7 @@ workflow:
 .godot:
   image: ubuntu:24.04
   interruptible: true # a newer push to the same branch takes over
+  timeout: 30 minutes
   variables:
     DEBIAN_FRONTEND: noninteractive
     GIT_DEPTH: "1"
@@ -73,7 +74,8 @@ build:macos:
 
 release:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:v1.141.0
+  # Nailed down to one exact build, because this job may publish
+  image: registry.gitlab.com/gitlab-org/cli:v1.141.0@sha256:81ed73eacd1fd9d95a5d2e2b259f915beed16a5e8d9d7a5e13f63976ec696578
   rules:
     - if: $CI_COMMIT_TAG
   variables:

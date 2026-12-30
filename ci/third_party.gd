@@ -3,7 +3,8 @@
 extends SceneTree
 ## Writes the notices of everything in the game that was made by others; they go into every download:
 ##   godot --headless --path . --script res://ci/third_party.gd -- <file>
-## Godot lists the licences of its own parts, so they always fit the version that builds the game.
+## Godot lists the licences of its own parts, so they always fit the version that builds the game. What its official builds
+## contain besides is in ci/third_party: look through that again when Godot's version changes.
 
 const FONTS := {
 	"Luckiest Guy, Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI), Apache License 2.0": "LuckiestGuy-LICENSE.txt",
@@ -45,10 +46,14 @@ func _initialize() -> void:
 			for who: String in p.copyright:
 				_out.store_line("    Copyright (c) " + who)
 			_out.store_line("    Licence: %s\n" % p.license)
+	_title("What else is in the official builds of Godot Engine")
+	_out.store_line(_read("res://ci/third_party/godot-unlisted.txt").strip_edges())
 	var texts := Engine.get_license_info()
 	for l: String in texts:
 		_title("Licence: " + l)
 		_out.store_line(String(texts[l]).strip_edges().replace("\u00c2\u00a9", "\u00a9"))      # Godot reads these texts as Latin-1
+	_title("MinGW-w64 runtime")
+	_out.store_line(_read("res://ci/third_party/mingw-w64-runtime.txt").strip_edges())
 	_out.close()
 	quit(1 if _missing else 0)
 

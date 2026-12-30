@@ -1,0 +1,60 @@
+AccessKit 0.23.1, the parts derived from Chromium, https://github.com/AccessKit/accesskit-c
+    Copyright 2015-2021 The Chromium Authors
+    Licence: BSD-3-clause
+
+Rust libraries that AccessKit brings along, which ones depends on the system, https://crates.io
+    Copyright (c) The Rust Project Contributors: standard library
+    Copyright (c) 2012-2020 The Rust Project Developers: bitflags, hex, libc, parking, siphasher, uuid
+    Copyright (c) 2014 Alex Crichton: cfg-if
+    Copyright (c) 2014 Chris Wong: errno
+    Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi: phf, phf_shared
+    Copyright (c) 2015 Andrew Gallant: memchr
+    Copyright (c) 2015-2020 The rust-hex Developers: hex
+    Copyright (c) 2016 Alex Crichton: atomic-waker, futures-*
+    Copyright (c) 2016 Amanieu d'Antras: hashbrown
+    Copyright (c) 2016-2026 Frank Denis: siphasher
+    Copyright (c) 2017 Nikolai Vazquez: static_assertions
+    Copyright (c) 2017 The Tokio Authors: atomic-waker, futures-*
+    Copyright (c) 2017 tokio-jsonrpc developers: signal-hook-registry
+    Copyright (c) 2017-2023 Maik Klein, Maja Kądziołka: enumflags2
+    Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon: uuid
+    Copyright (c) 2018 The pin-utils authors: pin-utils
+    Copyright (c) 2019 Carl Lerche: slab
+    Copyright (c) 2019 The Crossbeam Project Developers: crossbeam-utils
+    Copyright (c) 2019 Tokio Contributors: tracing, tracing-core
+    Copyright (c) 2020 Yoshua Wuyts: async-broadcast
+    Copyright (c) 2022 Tait Hoyem: atspi, atspi-*
+    Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors: zbus, zbus_names, zbus_xml, zvariant
+    Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors: zcheapstr
+    Copyright (c) Microsoft Corporation: windows, windows-*
+    Without a copyright line of their own: async-channel, async-executor, async-io, async-lock, async-process,
+    async-signal, async-task, block2, blocking, concurrent-queue, endi, event-listener, event-listener-strategy, fastrand,
+    linux-raw-sys, objc-sys, objc2, objc2-*, once_cell, ordered-stream, pin-project-lite, piper, polling, rustix, serde,
+    serde_core, winnow, zbus-lockstep, zvariant_utils
+    Licence: Expat
+
+foldhash, one more of them
+    Copyright (c) 2024 Orson Peters
+    Licence: Zlib
+
+MoltenVK 1.4.2, only in the download for macOS, https://github.com/KhronosGroup/MoltenVK
+    Copyright (c) 2015-2026 The Brenwill Workshop Ltd.
+    Licence: Apache-2.0
+
+cereal, a part of MoltenVK, https://github.com/USCiLab/cereal
+    Copyright (c) 2013-2022, Randolph Voorhies, Shane Grant
+    Licence: BSD-3-clause
+
+SPIRV-Tools, a part of MoltenVK, https://github.com/KhronosGroup/SPIRV-Tools
+    Copyright (c) 2015-2026 The Khronos Group Inc., Google LLC, Valve Corporation, LunarG, Inc. and others
+    Licence: Apache-2.0
+
+NIR shader compiler of Mesa 25.3.1, only in the download for Windows, https://mesa3d.org
+    Copyright (c) the authors of Mesa, among them Intel Corporation, Connor Abbott and Jason Ekstrand
+    (every notice is in its source code: https://archive.mesa3d.org/mesa-25.3.1.tar.xz)
+    Copyright (c) 2017-present Godot Engine contributors (packaging)
+    Licence: Expat
+
+MinGW-w64 runtime, only in the download for Windows, https://www.mingw-w64.org
+    Copyright (c) 2009, 2010, 2011, 2012, 2013 by the mingw-w64 project
+    Licence: several, all of them further down under "MinGW-w64 runtime"

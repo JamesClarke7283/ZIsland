@@ -34,8 +34,9 @@ if [ "$SYSTEM" = macos ]; then
     rm "$FILE"
 fi
 
-# Some mistakes only show up as a line in the output, Godot still ends as if all went well
-if grep -qE 'ERROR|completed with warnings' build/export.log || [ ! -s "$DIR/$PROGRAM" ]; then
+# Some mistakes only show up as a line in the output, Godot still ends as if all went well.
+# Errors about something left over "at exit" do no harm.
+if grep -E 'ERROR|completed with warnings' build/export.log | grep -v ' at exit' >&2 || [ ! -s "$DIR/$PROGRAM" ]; then
     echo "The export for $SYSTEM failed" >&2
     exit 1
 fi

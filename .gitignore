@@ -11,6 +11,9 @@
 /addons/godot_mcp_toolkit/
 /.mcp.json
 
+# Pictures of the island plan, see README.md
+/tools/worldgen/*.png
+
 # Blender's backup copies, Python's compiled files
 *.blend[0-9]*
 __pycache__/

@@ -16,11 +16,11 @@ nothing has to be installed.
 | Windows 10 or newer, x86_64 | `ZIsland-…-windows-x86_64.zip` | `ZIsland.exe` |
 | macOS 13 or newer on Apple silicon, 12 or newer on Intel | `ZIsland-…-macos-universal.zip` | `ZIsland.app` |
 
-Microsoft and Apple do not know the certificate of these programs, so both systems object to the first start:
+The programs carry no certificate that Microsoft or Apple know, so both systems object to the first start:
 
 - **Windows** says "Windows protected your PC". Click *More info*, then *Run anyway*.
 - **macOS** says that it could not check the app. Close the message, open *System Settings > Privacy & Security*, and click
-  *Open Anyway* further down.
+  *Open Anyway* further down. Every new version of the game needs this once.
 
 The first start takes longer than the later ones. Should the game close at once on Windows, start it with
 `ZIsland.exe --rendering-driver vulkan`. Some Intel Macs with Iris Plus graphics (2020) cannot run it at the moment, because
@@ -73,7 +73,7 @@ own parts down again, and knocks a home-made Brain-O-Matic loose so it can stand
 | Esc | pause, with every button on one page |
 
 These are the keys of a US keyboard. On others the keys in the same places do the same, and the game shows what is printed on
-them.
+them. A gamepad works as well: touch it, and the screen shows its buttons instead.
 
 Guns get better in the Brain-O-Matic: drag one into its slot and press Upgrade.
 
@@ -87,14 +87,21 @@ squares (or the mouse wheel) turn the page.
 
 ### Playing together
 
-One player hosts from the menu, the others join. Games on the same network show up by themselves; over the internet the
-host shares the address shown on the host page. The game uses UDP port 24565 and can ask the router to open it. Port 24566 is
-for the list of games. The host runs the world. Everybody needs the same version of the game.
+One player hosts from the menu, the others join. Games on the same network show up by themselves. For friends elsewhere the
+host switches on *Let friends join over the internet*: the game asks the router to open UDP port 24565, and the pause menu then
+shows the address to pass on. Port 24566 is for the list of games. The host runs the world. Everybody needs the same version of
+the game.
 
 **Windows and macOS ask whether the game may use the network.** Allow it, otherwise friends cannot join and the list of games
-stays empty. After a No, look for ZIsland in the inbound rules of the Windows firewall and delete them, or switch it on in
-*System Settings > Privacy & Security > Local Network* on a Mac. A Mac may refuse the first attempt while it is still asking:
-just try again.
+stays empty.
+
+- **Windows:** after a No, look for ZIsland in the inbound rules of the Windows firewall and delete them, then it asks again.
+  On an account without administrator rights it blocks the game whatever you answer. An administrator has to allow it there.
+- **macOS:** after a No, switch it on in *System Settings > Privacy & Security > Local Network*. A Mac may refuse the first
+  attempt while it is still asking: just try again. It asks once more after every new version.
+
+When the network fails for a moment, the game goes on as soon as it is back. After 15 to 30 seconds without a sign of life a
+player is out, and can join again.
 
 ## How it is put together
 
@@ -107,13 +114,14 @@ just try again.
 | `scripts/world` | the baked island, trees and rocks that can be used up, effects |
 | `scripts/ui` | every screen, painted in code. `style` holds colours, fonts and shapes |
 | `scripts/data` | the tables to change when balancing: `weapons`, `parts`, `foes` |
-| `scripts/autoload` | `Net` connections, `Settings` preferences, `Sfx` sound and music |
+| `scripts/autoload` | `Net` connections (`link` carries the messages), `Settings` preferences, `Sfx` sound and music |
 
 Everything that is saved lives in `user://`: `best.json` (score and wave) and `settings.cfg` (preferences, name, looks).
 
 ## Rebuilding things
 
-The finished files are in `assets/` and `scenes/world/`; none of this is needed to play or to change the rules.
+The finished files are in `assets/` and `scenes/world/`; none of this is needed to play or to change the rules. The commands with
+`godot` need a project that was opened in the editor once, or imported with `ci/import.sh`.
 
 **Models.** Every model is written in Python and built by Blender 5.3. In Blender's Python console:
 
