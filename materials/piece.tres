@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/piece.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/noise.res" id="2"]
+[ext_resource type="Material" path="res://materials/outline_piece.tres" id="3"]
+
+[resource]
+next_pass = ExtResource("3")
+shader = ExtResource("1")
+shader_parameter/noise_tex = ExtResource("2")

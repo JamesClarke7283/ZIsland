@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/noise.res" id="2"]
+[ext_resource type="Texture2D" path="res://assets/world/height_tex.res" id="3"]
+[ext_resource type="Texture2D" path="res://assets/world/grass.res" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/noise_tex = ExtResource("2")
+shader_parameter/height_tex = ExtResource("3")
+shader_parameter/grass_tex = ExtResource("4")
+shader_parameter/rim_amount = 0.0

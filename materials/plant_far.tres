@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/foliage.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/sway = 0.10
+shader_parameter/flutter = 0.0
+shader_parameter/push = 1.0

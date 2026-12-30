@@ -1,0 +1,17 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# What the scripts in ci/ fetch and make
+/.cache/
+/build/
+/release/
+
+# Lets an AI assistant work in the editor. Not part of the game, so everybody installs it for themselves
+/addons/godot_mcp_toolkit/
+/.mcp.json
+
+# Blender's backup copies, Python's compiled files
+*.blend[0-9]*
+__pycache__/
+*.pyc

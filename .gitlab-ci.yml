@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright(C) 2026 James David Clarke <james@jamesdavidclarke.com>
+#
+# Every push tests the game and builds it for Linux, Windows and macOS. Godot exports for all three from Linux, so
+# this needs no other machines. The finished archives stay with the build jobs for a week.
+# A tag such as v1.0.0 also publishes them as a release. It has to match config/version in project.godot.
+
+stages:
+  - test
+  - build
+  - release
+
+# One pipeline for each push: a merge request shows the pipeline of its branch.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - when: always
+
+# Godot with its export templates, and the project imported from scratch
+.godot:
+  image: ubuntu:24.04
+  interruptible: true # a newer push to the same branch takes over
+  variables:
+    DEBIAN_FRONTEND: noninteractive
+    GIT_DEPTH: "1"
+  cache:
+    key:
+      files:
+        - ci/get_godot.sh
+    paths:
+      - .cache/godot/
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends ca-certificates curl libfontconfig1 unzip zip >/dev/null
+    - ci/get_godot.sh
+    - ci/import.sh
+
+test:
+  extends: .godot
+  stage: test
+  script:
+    - |
+      if [ -n "$CI_COMMIT_TAG" ] && ! grep -qx "config/version=\"${CI_COMMIT_TAG#v}\"" project.godot; then
+        echo "$CI_COMMIT_TAG is not the version in project.godot: $(grep config/version= project.godot)"
+        exit 1
+      fi
+    - ci/test.sh
+  artifacts:
+    when: on_failure
+    paths:
+      - build/tests/
+    expire_in: 1 week
+
+.build:
+  extends: .godot
+  stage: build
+  script:
+    - ci/export.sh "${CI_JOB_NAME#build:}" "${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}"
+  artifacts:
+    paths:
+      - release/
+    expire_in: 1 week
+
+build:linux:
+  extends: .build
+
+build:windows:
+  extends: .build
+
+build:macos:
+  extends: .build
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:v1.141.0
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    # Lets glab use the job token to create the release and to upload the archives
+    GLAB_ENABLE_CI_AUTOLOGIN: "true"
+  script:
+    - |
+      cat >notes.md <<EOF
+      Unpack the archive for your system and start the game, nothing has to be installed. Windows and macOS object to the first
+      start: the [README]($CI_PROJECT_URL/-/blob/$CI_COMMIT_TAG/README.md#download) says how to go on.
+      Everybody who plays together needs the same version.
+
+      The source code of this version is in the source archives on this page. THIRD-PARTY.txt in each download names the work
+      of others in it and says where the source code of the Godot Engine is.
+      EOF
+    - ls -l release
+    - glab release create "$CI_COMMIT_TAG" release/* --name "ZIsland $CI_COMMIT_TAG" --notes-file notes.md --use-package-registry
