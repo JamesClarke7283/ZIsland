@@ -43,10 +43,8 @@ func do_play() -> void:
 	print("  window ", get_window().size, "  focus ", get_window().has_focus(), "  Play is at ", b.get_global_rect(), " -> ", glass(b, b.size * 0.5))
 	await click_on(b, b.size * 0.5)
 	await wait(0.6)
-	if main.game == null:
-		print("  pointed at: ", get_viewport().gui_get_hovered_control(), "   focus: ", get_viewport().gui_get_focus_owner())
-		main.play_solo(); await wait(0.6)
-	ok(main.game != null and g().phase == Game.PREP, "a click on Play starts the game")
+	ok(main.game != null and g().phase == Game.PREP, "a click on Play starts the game", get_viewport().gui_get_hovered_control())
+	if main.game == null: main.play_solo(); await wait(0.6)
 	ok(me().bot.is_empty(), "nobody else is steering")
 	me()._mercy = 99999.0
 

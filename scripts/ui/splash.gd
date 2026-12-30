@@ -60,6 +60,7 @@ func finish() -> void:
 	if _out < 0.0:
 		_out = 0.0
 		progress = 1.0
+		_art.mouse_filter = Control.MOUSE_FILTER_IGNORE        # what is behind it can be clicked already
 
 
 func _process(dt: float) -> void:
