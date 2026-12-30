@@ -3,7 +3,40 @@
 extends "res://tests/base.gd"
 ## A pretend player at the real keyboard and mouse: every key press and click goes in where the operating system
 ## puts it, so this finds what a bot that calls the functions itself never would.
-##   test=keys do=play,walk,clicks,fists,wheel,build,bag,shop,escape,map,trade,night
+##   test=keys do=pages,play,walk,clicks,fists,wheel,build,bag,pad,shop,escape,map,trade,night
+
+# --------------------------------------------------------------------------- the main menu
+## A gamepad alone gets around, and a game on the network can be joined from the list.
+func do_pages() -> void:
+	var m := main.menu
+	for i in 4: await pad(JOY_BUTTON_DPAD_DOWN)
+	ok(m._planks[4].has_focus(), "down four times is on Settings", get_viewport().gui_get_focus_owner())
+	await pad(JOY_BUTTON_A)
+	ok(m._sheet != null, "A opens it")
+	await pad(JOY_BUTTON_B)
+	ok(m._sheet == null and m._planks[0].has_focus(), "B goes back")
+	m._open_join()
+	if Net._ear == null: print("  another program listens for games here, no list to try"); m._close_sheet(); return
+	announce("here", 1); await wait(0.3)
+	var b: Button = m._list.get_child(1)
+	ok(b.is_visible_in_tree() and not m._list.get_child(0).visible, "a game nearby shows up", b.text)
+	b.grab_focus(); announce("here", 2); announce("there", 7); await wait(0.3)
+	ok(b.has_focus() and b.text.contains("WAVE 2") and m._list.get_child_count() == 3, "news about it leaves the button in place", b.text)
+	await shot("keys_list")
+	await move_to(glass(b, b.size * 0.5))
+	button_down(L); await wait(0.1)
+	announce("here", 3); await wait(0.3)
+	button_down(L, false); await wait(0.2)
+	ok(main.game != null and main.game.guest, "a click joins, even with news between down and up")
+	await key(KEY_ESCAPE)
+	ok(main.game == null and main.menu != null, "Escape gives up on a game that does not answer")
+	await wait(0.3)
+
+## What a host sends out, only that nobody is there.
+func announce(who: String, wave: int) -> void:
+	var u := PacketPeerUDP.new()
+	u.set_dest_address("127.0.0.1", Net.BEACON_PORT)
+	u.put_packet(JSON.stringify({m = Net.MAGIC, v = Net.VERSION, i = who, n = who, p = 1, x = 6, w = wave, port = 24990}).to_utf8_buffer())
 
 func do_play() -> void:
 	var b: PlankButton = main.menu._planks[0]
@@ -191,6 +224,35 @@ func do_bag() -> void:
 	await key(KEY_I)
 	await click_on(b, b.cell("close").rect.get_center()); await wait(0.2)
 	ok(not b.visible and clip() == c and arms().sel == 0, "the X closes it without a shot", [clip() - c])
+
+## Crafting and the pause menu with nothing but a gamepad.
+func do_pad() -> void:
+	quiet(); arms().reset(); rich(500, 200); await wait(0.4)
+	await stand(0, 90, 0.0); me().bot = {}
+	await pad(JOY_BUTTON_DPAD_LEFT)
+	var b: Bag = g().hud.bag
+	ok(b.visible and b.crafting and Style.key_name("C") == "Left", "Left opens the crafting page, and the screen shows the buttons of the gamepad")
+	var had := me().pack.count("plank_wood")
+	for i in 9:
+		if b.over and b.over.kind == "recipe": break
+		await pad([JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP][i % 3])
+	var what: String = b.over.id if b.over else ""
+	had = me().pack.count(what)
+	await pad(JOY_BUTTON_A)
+	ok(me().pack.count(what) > had, "A crafts what is marked", what)
+	var y := me().global_position.y
+	await pad(JOY_BUTTON_B)
+	ok(not b.visible and me().global_position.y < y + 0.1, "B closes the page, and nobody jumps")
+	await pad(JOY_BUTTON_START)
+	ok(g().hud.panel is PauseMenu, "Start stops the game")
+	await pad(JOY_BUTTON_DPAD_DOWN); await pad(JOY_BUTTON_A)
+	ok(g().hud.panel._settings != null, "A opens the settings")
+	await pad(JOY_BUTTON_B)
+	ok(g().hud.panel._settings == null and g().hud.panel._first.has_focus(), "B goes back to the pause menu")
+	await pad(JOY_BUTTON_A); await wait(0.2)
+	ok(g().hud.panel == null and not get_tree().paused and me().global_position.y < y + 0.1, "A on Keep going goes on, and nobody jumps")
+	await key(KEY_SHIFT)
+	ok(Style.key_name("C") == "C", "a key brings back the names of the keys")
 
 func do_shop() -> void:
 	quiet(); arms().reset(); rich(9000, 100)

@@ -32,13 +32,6 @@ func run() -> void:
 
 func port() -> int: return int(Settings.values.port)
 
-func until(what: Callable, secs: float) -> bool:
-	var t := Time.get_ticks_msec() + int(secs * 1000.0)
-	while Time.get_ticks_msec() < t:
-		if what.call(): return true
-		await get_tree().process_frame
-	return false
-
 func check(label: String, fine: bool, more: Variant = "") -> void:
 	if not fine: bad += 1
 	print("%s  %-5s %s   %s" % ["ok " if fine else "BAD", role, label, more])
@@ -125,12 +118,26 @@ func in_game() -> bool:
 
 func call_in() -> void:
 	await until(func() -> bool: return FileAccess.file_exists(out + "/open.host"), 30.0)
-	main.join("127.0.0.1", port())
+	if role == "join": await pick_from_list()
+	if main.game == null: main.join("127.0.0.1", port())
 	check("joined", await until(in_game, 20.0))
 	check("only the host works out paths and what falls down", grid().nav == null and g().horde.nav == null)
 	me().bot = {idle = true}
 	me()._mercy = 99999.0
 	await wait(0.6)
+
+## The way in for a player: the game shows up on the page by itself, and a click on it joins.
+func pick_from_list() -> void:
+	main.menu._open_join()
+	if Net._ear == null: print("     another program listens for games here, so this one types in the address"); return
+	var b: Array[Button] = [null]
+	check("the game is in the list", await until(func() -> bool:
+		for c in main.menu._list.get_children():
+			if c is Button and c.get_meta("game").port == port(): b[0] = c
+		return b[0] != null, 5.0))
+	await wait(0.3)
+	if b[0]: await click_on(b[0], b[0].size * 0.5)
+	check("a click on it joins", main.game != null, b[0].text if b[0] else "")
 
 func open_up(n: int) -> void:
 	check("hosting", main.host(port(), false) == "", Net.local_addresses())

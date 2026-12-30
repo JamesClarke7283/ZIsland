@@ -3,6 +3,8 @@
 extends Node
 ## Loads one test by name:  godot --path . res://tests/run.tscn -- test=flow_test
 func _ready() -> void:
+	Best.keep = false               # no test touches the player's own record and settings, unless it asks for that, see base.gd
+	Settings.keep = false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("test="):
 			var n := Node3D.new()

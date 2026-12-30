@@ -42,8 +42,17 @@ func ok(fine: bool, what: String, more: Variant = "") -> bool:
 	print("  ", "ok   " if fine else "FAIL ", what, "  ", more)
 	return fine
 
+## In the time of the game: a slow frame counts no longer than it does for everything that moves.
 func wait(secs: float) -> void:
-	await get_tree().create_timer(secs, true, false, true).timeout
+	await get_tree().create_timer(secs * Engine.time_scale).timeout
+
+## Until something is true, or for this long.
+func until(what: Callable, secs: float) -> bool:
+	while secs > 0.0:
+		if what.call(): return true
+		await get_tree().process_frame
+		secs -= get_process_delta_time() / Engine.time_scale
+	return false
 
 func frames(n: int) -> void:
 	for i in n: await get_tree().process_frame
@@ -270,6 +279,12 @@ func button_down(which: int, down := true) -> void:
 	e.button_index = which as MouseButton; e.pressed = down; e.position = _at; e.global_position = _at
 	if down: e.button_mask = (1 << (which - 1)) as MouseButtonMask
 	send(e)
+
+func pad(which: int) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = which as JoyButton; e.pressed = down
+		send(e); await wait(0.1)
 
 func mouse(which: int, secs := 0.05, after := 0.15) -> void:
 	button_down(which); await wait(secs)

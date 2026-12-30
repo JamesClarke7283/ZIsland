@@ -20,7 +20,7 @@ craft solo,bag
 craft solo,shoulder,rich,marks
 keys play,walk,clicks,fists,wheel
 keys play,build,bag,shop
-keys play,escape,map,trade,night"
+keys pages,play,pad,escape,map,trade,night"
 
 LOGS=build/tests
 mkdir -p "$LOGS"

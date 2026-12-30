@@ -31,6 +31,7 @@ workflow:
         - ci/get_godot.sh
     paths:
       - .cache/godot/
+    when: always # a failed test is no reason to fetch Godot again
   before_script:
     - apt-get update -qq
     - apt-get install -y -qq --no-install-recommends ca-certificates curl libfontconfig1 unzip zip >/dev/null
