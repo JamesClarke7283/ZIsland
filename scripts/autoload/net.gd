@@ -91,6 +91,11 @@ func is_host() -> bool:
 	return multiplayer.is_server()
 
 
+## For how many seconds a guest has not heard from the host, who normally has something to say all the time.
+func silence() -> float:
+	return 0.0 if is_host() else (Time.get_ticks_msec() - multiplayer.multiplayer_peer.heard) / 1000.0
+
+
 ## Fresh single-player roster.
 func solo() -> void:
 	online = false

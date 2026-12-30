@@ -15,6 +15,7 @@ const FLAGS := {
 }
 
 var broken := false                ## the host is gone without a goodbye
+var heard := 0                     ## when the last message came, in milliseconds
 var stubborn := OS.get_name() == "macOS"      ## keeps knocking: a Mac blocks the game until the player has allowed it
 var _net := ENetConnection.new()
 var _peers := {}                   ## id -> ENetPacketPeer. A guest only knows the host, number 1
@@ -60,6 +61,7 @@ func _poll() -> void:
 			ENetConnection.EVENT_DISCONNECT:
 				_go(p, e[2])
 			ENetConnection.EVENT_RECEIVE:
+				heard = Time.get_ticks_msec()
 				var flags := p.get_packet_flags()
 				var mode := TRANSFER_MODE_RELIABLE if flags & ENetPacketPeer.FLAG_RELIABLE else (TRANSFER_MODE_UNRELIABLE if flags & ENetPacketPeer.FLAG_UNSEQUENCED else TRANSFER_MODE_UNRELIABLE_ORDERED)
 				var data := p.get_packet()
@@ -82,6 +84,7 @@ func _come(p: ENetPacketPeer, id: int) -> void:
 	elif id < 2 or id > 0x7FFFFFFF or _peers.has(id) or is_refusing_new_connections():
 		p.reset()
 		return
+	heard = Time.get_ticks_msec()
 	p.set_timeout(32, PATIENCE, 2 * PATIENCE)
 	p.set_meta("id", id)
 	_peers[id] = p

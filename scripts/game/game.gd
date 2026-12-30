@@ -474,6 +474,8 @@ func _process(dt: float) -> void:
 		Island.current.change_look("dusk", 25.0)
 	if me and phase == PREP and hud.free_to_start() and me._hit("start_wave"):
 		ask_start.rpc_id(1)
+	if phase != WAIT and Net.silence() > 3.0:
+		hud.toast("No word from the host. Waiting for the network ...")
 	if not multiplayer.is_server() or phase == WAIT:
 		return
 	match phase:
