@@ -307,7 +307,8 @@ static func key_name(k: String) -> String:
 
 static func _printed(k: String) -> String:
 	if k == "WASD":
-		return _printed("W") + _printed("A") + _printed("S") + _printed("D")
+		var four := [_printed("W"), _printed("A"), _printed("S"), _printed("D")]
+		return ("" if four.all(func(n: String) -> bool: return n.length() == 1) else " ").join(four)       # such as Comma A O E
 	if k == "Ctrl" and OS.get_name() == "macOS":
 		return "Option"                 # see Main._mac_keys
 	if k.length() > 1 or DisplayServer.get_name() == "headless":

@@ -262,10 +262,10 @@ func _open_join() -> void:
 	var col: VBoxContainer = c[1]
 	var who := _field(col, "Your name", Settings.values.player_name, 14)
 	col.add_child(Style.label("Games on your network", 32, Style.SKY, "fat", 10))
-	_list = VBoxContainer.new()
-	_list.custom_minimum_size.y = 150
-	col.add_child(_list)
-	_show_games([])
+	var list := VBoxContainer.new()
+	list.custom_minimum_size.y = 150
+	list.add_child(Style.label("Listening for games ...", 27, Color(Style.CREAM, 0.7)))
+	col.add_child(list)
 	_network_note(col)
 	col.add_child(Style.label("Or type an address", 32, Style.SKY, "fat", 10))
 	var ip := _field(col, "Address", Settings.values.last_ip)
@@ -281,26 +281,38 @@ func _open_join() -> void:
 		main.join(address, p)
 	var b := Style.button("Join!", func() -> void: go.call(ip.text, clampi(int(port.text), 1, 65535)), 34, Style.SLIME)
 	row.add_child(b)
-	_list.set_meta("go", go)
+	list.set_meta("go", go)
 	_open(_centred(c[0]))
+	_list = list                       # not before: _open closes the last sheet, and with it goes its list
 	b.grab_focus.call_deferred()
 	if not Net.listen(true):
-		_list.get_child(0).text = "The list does not work here right now. Type in the address instead."
+		list.get_child(0).text = "The list does not work here right now. Type in the address instead."
 
 
-func _show_games(list: Array) -> void:
-	if _list == null or not is_instance_valid(_list):
+## Every game reports once a second. It keeps its button all the time, or a click or the focus would get lost.
+func _show_games(games: Array) -> void:
+	if _list == null:
 		return
-	for n in _list.get_children():
-		n.queue_free()
-	if list.is_empty():
-		_list.add_child(Style.label("Listening for games ...", 27, Color(Style.CREAM, 0.7)))
-		return
-	for g: Dictionary in list.slice(0, 4):
-		var full: bool = g.players >= g.room
-		var b := Style.button("%s's island    %d/%d    wave %d%s" % [g.name, g.players, g.room, g.wave, "" if g.same else "    different version"], func() -> void: _list.get_meta("go").call(g.ip, g.port), 27, Style.SKY)
-		b.disabled = full or not g.same
-		_list.add_child(b)
+	games = games.slice(0, 4)
+	_list.get_child(0).visible = games.is_empty()
+	var old := _list.get_children().slice(1)
+	for g: Dictionary in games:
+		var b: Button = null
+		for o: Button in old:
+			if o.get_meta("game").tag == g.tag:
+				b = o
+		if b == null:
+			b = Style.button("", func() -> void: pass, 27, Style.SKY)
+			b.pressed.connect(func() -> void: _list.get_meta("go").call(b.get_meta("game").ip, b.get_meta("game").port))
+			_list.add_child(b)
+		old.erase(b)
+		b.set_meta("game", g)
+		b.text = ("%s's island    %d/%d    wave %d%s" % [g.name, g.players, g.room, g.wave, "" if g.same else "    different version"]).to_upper()
+		b.disabled = g.players >= g.room or not g.same
+	for o: Button in old:
+		if o.has_focus():
+			o.find_next_valid_focus().grab_focus()
+		o.queue_free()
 
 
 func _open_wardrobe() -> void:

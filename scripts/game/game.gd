@@ -933,7 +933,7 @@ func note_down(p: Player) -> void:
 		stats[p.id].downs += 1
 		_dirty = true
 	if player_count() > 1:
-		hud.toast("%s is down! Hold E next to them to help" % p.title() if p != me else "You're down! Hang on for a teammate")
+		hud.toast("%s is down! Hold %s next to them to help" % [p.title(), Style.key_name("E")] if p != me else "You're down! Hang on for a teammate")
 
 
 @rpc("any_peer", "call_local", "reliable", 1)

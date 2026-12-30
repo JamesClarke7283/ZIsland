@@ -21,6 +21,7 @@ func _ready() -> void:
 	Net.closed.connect(func(why: String) -> void: _back(why))
 	ResourceLoader.load_threaded_request(Island.GEOMETRY)
 	_fit_window()
+	_pad_keys()
 	if OS.get_name() == "macOS":
 		_mac_keys()
 
@@ -28,7 +29,11 @@ func _ready() -> void:
 ## Windows and macOS count in real pixels, so on a sharp screen the first window would be tiny.
 func _fit_window() -> void:
 	var w := get_window()
-	var k := DisplayServer.screen_get_scale() if OS.get_name() in ["Windows", "macOS"] else 1.0
+	var k := 1.0
+	if OS.get_name() == "Windows":
+		k = DisplayServer.screen_get_scale()
+	elif OS.get_name() == "macOS":
+		k = DisplayServer.screen_get_max_scale()          # one scale for all screens, that of the sharpest one
 	var room := Vector2(DisplayServer.screen_get_usable_rect().size) * 0.9
 	w.min_size = Vector2i(960, 540)
 	if k > 1.0 and w.mode == Window.MODE_WINDOWED:
@@ -47,6 +52,15 @@ static func _mac_keys() -> void:
 	InputMap.action_add_event("aim", k)
 
 
+## Godot knows no gamepad buttons for "yes" and "back".
+static func _pad_keys() -> void:
+	for p: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var j := InputEventJoypadButton.new()
+		j.device = -1
+		j.button_index = p[1]
+		InputMap.action_add_event(p[0], j)
+
+
 func _process(_dt: float) -> void:
 	if not _loading:
 		return
@@ -56,7 +70,8 @@ func _process(_dt: float) -> void:
 	if s == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		return
 	_loading = false
-	splash.progress = 0.9
+	var curtain := splash              # whoever joins at once puts up another one
+	curtain.progress = 0.9
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var geo := ResourceLoader.load_threaded_get(Island.GEOMETRY)
@@ -64,11 +79,11 @@ func _process(_dt: float) -> void:
 	add_child(island)
 	move_child(island, 0)
 	Settings.apply()
-	splash.set_meta("keep", geo)
+	curtain.set_meta("keep", geo)
 	_open_menu("")
 	await get_tree().process_frame
 	await get_tree().process_frame
-	splash.finish()
+	curtain.finish()
 	_command_line()
 
 

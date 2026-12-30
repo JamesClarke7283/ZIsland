@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright(C) 2026 James David Clarke <james@jamesdavidclarke.com>
 class_name Link extends MultiplayerPeerExtension
-## The line to the other players. It works like Godot's ENetMultiplayerPeer, except for one thing: that one closes the game
-## for everybody as soon as a packet cannot be sent, so a host whose Wi-Fi is gone for a second loses the run. Here ENet
-## sends again what got lost, and only a player who stays silent for long counts as gone.
+## The line to the other players. It works like Godot's ENetMultiplayerPeer, but that one closes the game for everybody as
+## soon as a packet cannot be sent, so a host whose Wi-Fi is gone for a second loses the run. Here ENet sends again what got
+## lost, and only a player who stays silent for long counts as gone.
 
 const CHANNELS := 4                ## how many @rpc can choose from
 const PATIENCE := 15000            ## milliseconds of silence before somebody can be given up, after twice as many they are

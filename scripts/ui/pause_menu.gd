@@ -6,6 +6,7 @@ extends Control
 
 var hud: Hud
 var _box: Control
+var _first: PlankButton
 var _settings: SettingsPanel
 
 
@@ -35,7 +36,7 @@ func _ready() -> void:
 		var warn := Style.label("The zombies are not paused!", 28, Style.CORAL, "body", 8)
 		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(warn)
-	var first := _plank(col, "Keep going", -1.4, hud.resume)
+	_first = _plank(col, "Keep going", -1.4, hud.resume)
 	_plank(col, "Settings", 1.2, _open_settings)
 	if Net.online and Net.is_host():
 		var a := Net.local_addresses()
@@ -47,7 +48,17 @@ func _ready() -> void:
 		col.add_child(l)
 	_plank(col, "Leave game", -1.0, hud.leave)
 	col.add_child(KeyList.new())
-	first.grab_focus.call_deferred()
+	_first.grab_focus.call_deferred()
+
+
+## Escape closes everything, that is up to the Hud. A gamepad also has a button to go back one page.
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_cancel") and not e.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		if _settings:
+			_close_settings()
+		else:
+			hud.resume()
 
 
 func _plank(to: Node, s: String, lean: float, go: Callable) -> PlankButton:
@@ -62,6 +73,11 @@ func _open_settings() -> void:
 	_box.visible = false
 	_settings = SettingsPanel.new()
 	_box.get_parent().add_child(_settings)
-	_settings.done.connect(func() -> void:
-		_settings.queue_free()
-		_box.visible = true)
+	_settings.done.connect(_close_settings)
+
+
+func _close_settings() -> void:
+	_settings.queue_free()
+	_settings = null
+	_box.visible = true
+	_first.grab_focus()

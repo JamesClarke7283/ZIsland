@@ -30,21 +30,21 @@ var _around := {}         ## where the beacon goes: to this computer and to ever
 var _found := {}
 var _tag := ""            ## tells our own beacons apart when they arrive over several network cards
 var _router: Router       ## lets friends in from the internet, if the host wants that
-var _leaving: Array[Router] = []      ## still being asked, but their game is over
+var _leaving: Array[Router] = []      ## their game is over, but they still have a port to close
 
 
 ## A request to open a port, and the port once it is open.
 class Router extends RefCounted:
 	var port := 0
-	var note := "Your router did not answer. Friends on your network can still join."
+	var note := "Your router did not open the port. Friends on your network can still join."
 	var open := false
-	var over := false
-	var asking := Thread.new()
+	var over := false                 ## the game has ended
+	var gone := false                 ## the router will not hear from this one any more
+	var asking := Thread.new()        ## a router takes its time, or never answers, and the game must not wait for that
 	var upnp := UPNP.new()
 
-	## Takes a few seconds, so it runs in its thread.
 	func ask() -> void:
-		if upnp.discover(2000, 2) != UPNP.UPNP_RESULT_SUCCESS or not upnp.get_gateway() or not upnp.get_gateway().is_valid_gateway():
+		if over or upnp.discover(2000, 2) != UPNP.UPNP_RESULT_SUCCESS or not upnp.get_gateway() or not upnp.get_gateway().is_valid_gateway():
 			return
 		for secs: int in [LEASE, 0]:          # some routers only open a port for good
 			if over:
@@ -74,7 +74,7 @@ func _exit_tree() -> void:
 	if online:
 		multiplayer.multiplayer_peer.close()
 	_shut_router()
-	var until := Time.get_ticks_msec() + 3000
+	var until := Time.get_ticks_msec() + 9000         # without a router asking takes eight seconds
 	for r in _leaving:
 		while r.asking.is_alive() and Time.get_ticks_msec() < until:
 			OS.delay_msec(10)
@@ -239,7 +239,7 @@ func _process(dt: float) -> void:
 				var known: Dictionary = _found.get(tag, {})
 				if known.has("ip") and known.ip != ip and ip != "127.0.0.1" and Time.get_ticks_msec() - int(known.seen) < 2500:
 					continue      # same game, heard over another network card
-				_found[tag] = {ip = ip, port = port, name = Settings.clean_name(str(d.get("n", ""))), players = int(d.get("p", 1)), room = int(d.get("x", 6)), wave = int(d.get("w", 0)), seen = Time.get_ticks_msec(), same = int(d.get("v", 0)) == VERSION}
+				_found[tag] = {tag = tag, ip = ip, port = port, name = Settings.clean_name(str(d.get("n", ""))), players = int(d.get("p", 1)), room = int(d.get("x", 6)), wave = int(d.get("w", 0)), seen = Time.get_ticks_msec(), same = int(d.get("v", 0)) == VERSION}
 				news = true
 		for k: String in _found.keys():
 			if Time.get_ticks_msec() - int(_found[k].seen) > 4000:
@@ -255,7 +255,11 @@ func _open_router(port: int) -> void:
 	var r := Router.new()
 	r.port = port
 	_router = r
+	var before := _leaving.duplicate()
 	r.asking.start(func() -> void:
+		for o: Router in before:          # an older game may still have to close this very port
+			while not o.gone and not r.over:
+				OS.delay_msec(20)
 		r.ask()
 		_router_done.call_deferred(r))
 
@@ -265,26 +269,39 @@ func _router_done(r: Router) -> void:
 	if r == _router:
 		port_note = r.note
 		roster_changed.emit()
+	elif r.open:
+		_close_port(r)
 	else:
-		r.close()
+		r.gone = true
 		_leaving.erase(r)
+
+
+func _close_port(r: Router) -> void:
+	r.asking.start(func() -> void:
+		r.close()
+		_router_done.call_deferred(r))
 
 
 func _shut_router() -> void:
 	if _router == null:
 		return
-	_router.over = true
-	if _router.asking.is_started():
-		_leaving.append(_router)      # _router_done closes it as soon as there is an answer
-	else:
-		_router.close()
+	var r := _router
 	_router = null
+	r.over = true
+	if r.asking.is_started():
+		_leaving.append(r)                # _router_done closes it as soon as there is an answer
+	elif r.open:
+		_leaving.append(r)
+		_close_port(r)
 
 
 ## Addresses friends on the same network can type in, most likely one first. home: without tunnels and virtual cards.
 static func local_addresses(home := false) -> PackedStringArray:
 	var ranked := []
-	for i: Dictionary in IP.get_local_interfaces():
+	var cards := IP.get_local_interfaces()
+	if OS.get_name() == "Windows":
+		cards.reverse()               # Windows tells no names here, but it begins with the card in use, and Godot turns that round
+	for i: Dictionary in cards:
 		var n := (String(i.name) + " " + String(i.friendly)).to_lower()
 		var score := 1
 		for k: String in ["wl", "en", "eth", "wi-fi", "wifi", "ethernet"]:
@@ -297,9 +314,6 @@ static func local_addresses(home := false) -> PackedStringArray:
 			continue
 		for a: String in i.addresses:
 			if a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254"):
-				ranked.append([score, a])
-	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var out := PackedStringArray()
-	for r: Array in ranked:
-		out.append(r[1])
-	return out
+				ranked.append([score + int(a.ends_with(".1")), ranked.size(), a])      # .1 is this computer in a virtual network of its own
+	ranked.sort()
+	return PackedStringArray(ranked.map(func(r: Array) -> String: return r[2]))

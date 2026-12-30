@@ -65,7 +65,7 @@ own parts down again, and knocks a home-made Brain-O-Matic loose so it can stand
 | R, Q | tilt and turn a part while building. Otherwise reload, and look over the other shoulder |
 | E | open, use; hold it at a window or a door to board it up |
 | T | trade with a friend next to you. Y takes an offer, N turns it down |
-| Hold right mouse, Ctrl (Option on a Mac) | aim |
+| Ctrl (Option on a Mac), or hold right mouse while the right hand is empty | aim |
 | F | swing the bat |
 | N | bring on the night early |
 | M, Tab | map, scores |
@@ -170,9 +170,9 @@ godot --headless res://tests/run.tscn -- test=craft do=solo,hands,chop,mine
 | Test | Steps |
 |---|---|
 | `craft` | `solo`, then `start hands chop mine wear craft bag place tower ramp pry board door shop clock vendor fruit metal shoulder rich marks` |
-| `keys` | `play`, then `walk clicks fists wheel build bag shop escape map trade night`, with real key presses and clicks |
+| `keys` | `pages play`, then `walk clicks fists wheel build bag pad shop escape map trade night`, with real key presses and clicks |
 | `play` | `solo`, then pictures (`day home results guns` …), endurance (`soak`), sieges (`siege`), jams (`stuck`), speed (`perf`) |
-| `pair` | `part=build`, `trade`, `barter`, `swap`, `fight` or `night`; start one with `role=host` and one with `role=join`, for `night` a third with `role=late` |
+| `pair` | `part=build`, `trade`, `barter`, `swap`, `fight` or `night`; start one with `role=host` and one with `role=join`, for `night` a third with `role=late`. They share a new, empty folder: `out=` |
 | `save` | `saving`. Set `XDG_DATA_HOME` to a folder of its own and pass `keep=1` |
 | `flow_test`, `paths`, `gpu` | way-finding, how trees cut up the map, where the graphics chip spends its time |
 

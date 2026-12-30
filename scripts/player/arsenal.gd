@@ -817,7 +817,7 @@ func _blunt(id: String) -> void:
 	if me.pack.count(id) > 1:
 		game.hud.toast("Your %s broke. Here is the next one" % Weapons.title(id).to_lower())
 	else:
-		game.hud.toast("Your %s broke! Craft a new one with C" % Weapons.title(id).to_lower())
+		game.hud.toast("Your %s broke! Craft a new one with %s" % [Weapons.title(id).to_lower(), Style.key_name("C")])
 	game.ask_worn_out.rpc_id(1, id)
 
 

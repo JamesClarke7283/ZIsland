@@ -50,6 +50,12 @@ func _ready() -> void:
 		add_child(b)
 
 
+func _unhandled_input(e: InputEvent) -> void:
+	if on_cancel.is_valid() and _out < 0.0 and (e.is_action_pressed("pause") or e.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		on_cancel.call()
+
+
 func finish() -> void:
 	if _out < 0.0:
 		_out = 0.0

@@ -8,6 +8,7 @@ var hud: Hud
 var _clock := 0.0
 var _shown := 0.0
 var _again: PlankButton
+var _home: PlankButton
 
 
 func _init(h: Hud) -> void:
@@ -34,15 +35,17 @@ func _ready() -> void:
 		var l := Style.label("Waiting for the host to start again", 32, Style.CREAM, "body", 10)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(l)
-	var b := PlankButton.new("Main menu", 1.2)
-	b.points_right = false
-	b.pressed.connect(hud.leave)
-	row.add_child(b)
+	_home = PlankButton.new("Main menu", 1.2)
+	_home.points_right = false
+	_home.pressed.connect(hud.leave)
+	row.add_child(_home)
 
 
 func _process(dt: float) -> void:
 	_clock += dt
 	_shown = minf(_shown + dt / 1.6, 1.0)
+	if Style.pad and _clock > 1.5 and get_viewport().gui_get_focus_owner() == null:
+		_home.grab_focus()             # all a guest can choose. Not at once: whoever still jumps would leave
 	queue_redraw()
 
 
