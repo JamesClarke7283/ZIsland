@@ -298,10 +298,7 @@ func _shut_router() -> void:
 ## Addresses friends on the same network can type in, most likely one first. home: without tunnels and virtual cards.
 static func local_addresses(home := false) -> PackedStringArray:
 	var ranked := []
-	var cards := IP.get_local_interfaces()
-	if OS.get_name() == "Windows":
-		cards.reverse()               # Windows tells no names here, but it begins with the card in use, and Godot turns that round
-	for i: Dictionary in cards:
+	for i: Dictionary in IP.get_local_interfaces():
 		var n := (String(i.name) + " " + String(i.friendly)).to_lower()
 		var score := 1
 		for k: String in ["wl", "en", "eth", "wi-fi", "wifi", "ethernet"]:
@@ -314,6 +311,6 @@ static func local_addresses(home := false) -> PackedStringArray:
 			continue
 		for a: String in i.addresses:
 			if a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254"):
-				ranked.append([score + int(a.ends_with(".1")), ranked.size(), a])      # .1 is this computer in a virtual network of its own
+				ranked.append([score + int(a.ends_with(".1")), ranked.size(), a])      # .1 is mostly a virtual network of this computer's own
 	ranked.sort()
 	return PackedStringArray(ranked.map(func(r: Array) -> String: return r[2]))
