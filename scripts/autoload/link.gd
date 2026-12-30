@@ -86,6 +86,7 @@ func _come(p: ENetPacketPeer, id: int) -> void:
 		return
 	heard = Time.get_ticks_msec()
 	p.set_timeout(32, PATIENCE, 2 * PATIENCE)
+	p.throttle_configure(5000, 2, 0)       # never hold anything back: ENet would drop most positions for seconds after every stutter
 	p.set_meta("id", id)
 	_peers[id] = p
 	peer_connected.emit(id)
