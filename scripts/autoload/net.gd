@@ -17,7 +17,7 @@ const PORT := 24565
 const BEACON_PORT := 24566
 const MAX_PLAYERS := 6
 const MAGIC := "zisland-beacon"
-const LEASE := 6 * 3600            ## seconds until a router closes the port by itself, should the game ever crash
+const LEASE := 24 * 3600           ## seconds until a router closes the port by itself, should the game ever crash
 
 var roster := {}          ## peer id -> look dictionary
 var online := false
@@ -65,12 +65,14 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_gone)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func() -> void: _drop("Could not reach that game." + (" If your Mac asked about the network, allow it and try again." if OS.get_name() == "macOS" else "")))
-	multiplayer.server_disconnected.connect(func() -> void: _drop("The host closed the game.", true))
+	multiplayer.server_disconnected.connect(func() -> void: _drop("The connection to the host broke." if multiplayer.multiplayer_peer.broken else "The host closed the game.", true))
 	solo()
 
 
-## Quitting and closing the window both end here. No port stays open behind.
+## Quitting and closing the window both end here. Nobody is left waiting, and no port stays open.
 func _exit_tree() -> void:
+	if online:
+		multiplayer.multiplayer_peer.close()
 	_shut_router()
 	var until := Time.get_ticks_msec() + 3000
 	for r in _leaving:
@@ -97,12 +99,10 @@ func solo() -> void:
 
 func host(port: int, share := false) -> String:
 	leave()
-	var p := ENetMultiplayerPeer.new()
-	var err := p.create_server(port, MAX_PLAYERS - 1, 4)
-	if err != OK:
+	var line := Link.new()
+	if line.host(port, MAX_PLAYERS - 1) != OK:
 		return "Port %d is busy. Try another one." % port
-	p.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
-	multiplayer.multiplayer_peer = p
+	multiplayer.multiplayer_peer = line
 	online = true
 	roster = {1: Settings.look()}
 	_beacon = PacketPeerUDP.new()
@@ -120,12 +120,10 @@ func host(port: int, share := false) -> String:
 
 func join(address: String, port: int) -> String:
 	leave()
-	var p := ENetMultiplayerPeer.new()
-	var err := p.create_client(address.strip_edges(), port, 4)
-	if err != OK:
+	var line := Link.new()
+	if line.join(address.strip_edges(), port) != OK:
 		return "That address does not look right."
-	p.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
-	multiplayer.multiplayer_peer = p
+	multiplayer.multiplayer_peer = line
 	online = true
 	return ""
 
