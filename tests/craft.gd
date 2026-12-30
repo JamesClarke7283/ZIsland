@@ -114,7 +114,7 @@ func do_chop() -> void:
 	var p := w.foot(i)
 	var side := Vector3(1, 0, 0)            # a fence runs past some of them
 	me().put(p + side * 1.6 + Vector3(0, 0.1, 0)); me().yaw = PI * 0.5; me().bot = {move = Vector2(0, 1)}
-	await wait(0.9)
+	for k in 45: await get_tree().physics_frame          # counted, so that a slow computer walks just as far
 	me().bot = {idle = true}
 	ok(me().global_position.x < p.x - 0.4, "we can walk where it stood", me().global_position - p)
 	w.gone[i] = 0.5

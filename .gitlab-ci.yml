@@ -93,4 +93,4 @@ release:
       of others in it and says where the source code of the Godot Engine is.
       EOF
     - ls -l release
-    - glab release create "$CI_COMMIT_TAG" release/* --name "ZIsland $CI_COMMIT_TAG" --notes-file notes.md --use-package-registry
+    - glab release create "$CI_COMMIT_TAG" release/* --repo "$CI_PROJECT_PATH" --name "ZIsland $CI_COMMIT_TAG" --notes-file notes.md --use-package-registry

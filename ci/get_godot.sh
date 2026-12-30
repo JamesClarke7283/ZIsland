@@ -24,7 +24,8 @@ fetch() { # <file> <checksum>
     echo "$2  $1" | sha256sum --check --quiet
 }
 
-if [ ! -e "$KEEP/complete" ]; then
+# "complete" holds the checksums of the kept files: the runner carries on even if it could only unpack half of them
+if ! (cd "$KEEP" && sha256sum --check --quiet complete) 2>/dev/null; then
     rm -rf "$KEEP"
     mkdir -p "$KEEP/templates"
     work=$(mktemp -d)
@@ -39,7 +40,7 @@ if [ ! -e "$KEEP/complete" ]; then
             templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe
     )
     rm -rf "$work"
-    touch "$KEEP/complete"
+    (cd "$KEEP" && sha256sum godot templates/* >complete)
 fi
 
 install -D "$KEEP/godot" "${GODOT:-/usr/local/bin/godot}"
